@@ -1,0 +1,79 @@
+# =============================================================================
+# BUILD.bazel для библиотек калькуляторов
+# Параметризованная сборка для демонстрации параллелизма
+# =============================================================================
+
+package(default_visibility = ["//visibility:public"])
+
+# Генерируем 1000 библиотек калькуляторов программно
+[cc_library(
+    name = "calculator_{}".format(i),
+    srcs = ["calculator_{}/src/calculator.cpp".format(i)],
+    hdrs = ["calculator_{}/include/calculator.h".format(i)],
+    includes = ["calculator_{}/include".format(i)],
+    copts = [
+        "-std=c++17",
+        "-O2",
+        "-DCALCULATOR_ID={}".format(i),
+    ],
+    deps = [],
+) for i in range(1, 1001)]
+
+# Группа всех библиотек калькуляторов
+filegroup(
+    name = "calculator_libs",
+    srcs = [":calculator_{}".format(i) for i in range(1, 1001)],
+)
+
+# Параметризованная библиотека (альтернативный подход)
+cc_library(
+    name = "calculator_template",
+    srcs = ["templates/library_template/src/calculator.cpp"],
+    hdrs = ["templates/library_template/include/calculator.h"],
+    includes = ["templates/library_template/include"],
+    copts = [
+        "-std=c++17",
+        "-O2",
+    ],
+    deps = [],
+)
+
+# Генератор библиотек для демонстрации
+genrule(
+    name = "generate_calculator_libs",
+    srcs = [
+        "//templates:library_template",
+        "//scripts:generate_libraries.py",
+    ],
+    outs = ["generated_libs.stamp"],
+    cmd = """
+        python3 $(location //scripts:generate_libraries.py) && \
+        touch $@
+    """,
+    tools = ["//scripts:generate_libraries.py"],
+)
+
+# Тесты для проверки всех библиотек
+cc_test(
+    name = "calculator_libs_test",
+    srcs = ["tests/calculator_libs_test.cpp"],
+    deps = [":calculator_libs"],
+    copts = [
+        "-std=c++17",
+        "-O2",
+    ],
+    size = "large",
+    timeout = "long",
+)
+
+# Бенчмарк для измерения времени компиляции
+cc_binary(
+    name = "compilation_benchmark",
+    srcs = ["benchmarks/compilation_benchmark.cpp"],
+    deps = [":calculator_libs"],
+    copts = [
+        "-std=c++17",
+        "-O2",
+        "-DNDEBUG",
+    ],
+)

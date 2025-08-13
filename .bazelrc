@@ -1,0 +1,75 @@
+# =============================================================================
+# .bazelrc для проекта Parallel Build C++
+# Настройки для массово-параллельной сборки и кэширования
+# =============================================================================
+
+# Основные настройки
+build --enable_platform_specific_config
+build --incompatible_allow_python_version_transitions=true
+build --incompatible_remove_native_http_archive=false
+
+# Настройки для C++
+build --cxxopt=-std=c++17
+build --cxxopt=-O2
+build --cxxopt=-march=native
+build --cxxopt=-Wall
+build --cxxopt=-Wextra
+
+# Параллельная сборка
+build --jobs=16
+build --local_cpu_resources=16
+build --local_ram_resources=8192
+
+# Кэширование
+build --disk_cache=~/.cache/bazel-disk-cache
+build --repository_cache=~/.cache/bazel-repository-cache
+build --experimental_repository_cache_hardlinks
+
+# Remote execution (если доступен)
+# build --remote_executor=grpc://localhost:8980
+# build --remote_cache=grpc://localhost:8980
+
+# Оптимизации для Windows
+build:windows --cxxopt=/std:c++17
+build:windows --cxxopt=/O2
+build:windows --cxxopt=/W3
+
+# Оптимизации для Linux
+build:linux --cxxopt=-std=c++17
+build:linux --cxxopt=-O2
+build:linux --cxxopt=-march=native
+
+# Оптимизации для macOS
+build:macos --cxxopt=-std=c++17
+build:macos --cxxopt=-O2
+build:macos --cxxopt=-march=native
+
+# Настройки для тестирования
+test --test_timeout=300
+test --test_output=errors
+test --test_verbose_timeout_warnings
+
+# Настройки для кэширования
+build --experimental_guard_against_concurrent_changes
+build --experimental_remote_downloader
+build --experimental_remote_downloader_local
+
+# Настройки для мониторинга
+build --experimental_show_artifacts
+build --experimental_ui
+build --verbose_failures
+
+# Настройки для профилирования
+build --profile=build-profile.log
+build --experimental_generate_json_trace_profile
+build --experimental_json_trace_compression
+
+# Настройки для параллельной сборки
+build --experimental_parallel_aquery_output
+build --experimental_parallel_downloads
+build --experimental_parallel_tests
+
+# Настройки для кэширования зависимостей
+build --experimental_repository_cache_progress
+build --experimental_repository_cache_hardlinks
+build --experimental_repository_cache_progress

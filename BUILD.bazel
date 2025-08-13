@@ -1,0 +1,89 @@
+# =============================================================================
+# Основной BUILD.bazel файл для проекта Parallel Build C++
+# Массово-параллельная сборка с кэшированием
+# =============================================================================
+
+package(default_visibility = ["//visibility:public"])
+
+# Настройки компилятора для C++17
+config_setting(
+    name = "cpp17",
+    values = {"copt": "-std=c++17"},
+)
+
+# Основная библиотека проекта
+cc_library(
+    name = "parallel_build_core",
+    srcs = glob([
+        "src/core/*.cpp",
+        "src/utils/*.cpp",
+    ]),
+    hdrs = glob([
+        "include/core/*.h",
+        "include/utils/*.h",
+    ]),
+    includes = ["include"],
+    copts = [
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-O2",
+        "-march=native",
+    ],
+    deps = [],
+)
+
+# Исполняемый файл для демонстрации
+cc_binary(
+    name = "parallel_build_demo",
+    srcs = ["src/main.cpp"],
+    deps = [
+        ":parallel_build_core",
+        "//libraries:calculator_libs",
+    ],
+    copts = [
+        "-std=c++17",
+        "-O2",
+    ],
+)
+
+# Тесты для проверки производительности
+cc_test(
+    name = "build_performance_test",
+    srcs = ["tests/build_performance_test.cpp"],
+    deps = [
+        ":parallel_build_core",
+        "//libraries:calculator_libs",
+    ],
+    copts = [
+        "-std=c++17",
+        "-O2",
+    ],
+    size = "large",
+    timeout = "long",
+)
+
+# Бенчмарк для измерения времени сборки
+cc_binary(
+    name = "build_benchmark",
+    srcs = ["benchmarks/build_benchmark.cpp"],
+    deps = [
+        ":parallel_build_core",
+        "//libraries:calculator_libs",
+    ],
+    copts = [
+        "-std=c++17",
+        "-O2",
+        "-DNDEBUG",
+    ],
+)
+
+# Группа всех целей для удобной сборки
+filegroup(
+    name = "all_targets",
+    srcs = [
+        ":parallel_build_demo",
+        ":build_benchmark",
+        "//libraries:calculator_libs",
+    ],
+)
