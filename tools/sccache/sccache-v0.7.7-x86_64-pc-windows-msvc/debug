@@ -1,0 +1,7 @@
+[0m[38;5;8m[[0m2025-08-13T04:58:48Z [0m[32mINFO [0m sccache::server[0m[38;5;8m][0m start_server: port: 4226
+[0m[38;5;8m[[0m2025-08-13T04:58:48Z [0m[32mINFO [0m sccache::server[0m[38;5;8m][0m No scheduler address configured, disabling distributed sccache
+[0m[38;5;8m[[0m2025-08-13T04:58:48Z [0m[34mDEBUG[0m sccache::cache::cache[0m[38;5;8m][0m Init disk cache with dir "\\sccache-cache", size 53687091200
+[0m[38;5;8m[[0m2025-08-13T04:58:48Z [0m[32mINFO [0m sccache::server[0m[38;5;8m][0m server has setup with ReadWrite
+[0m[38;5;8m[[0m2025-08-13T04:58:48Z [0m[32mINFO [0m sccache::server[0m[38;5;8m][0m server started, listening on port 4226
+[0m[38;5;8m[[0m2025-08-13T04:58:48Z [0m[34mDEBUG[0m sccache::server[0m[38;5;8m][0m handle_client: zero_stats
+[0m[38;5;8m[[0m2025-08-13T05:00:53Z [0m[34mDEBUG[0m sccache::server[0m[38;5;8m][0m handle_client: get_stats
