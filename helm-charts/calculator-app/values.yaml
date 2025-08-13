@@ -1,0 +1,123 @@
+# =============================================================================
+# Значения по умолчанию для Helm чарта Calculator App
+# =============================================================================
+
+# Количество реплик приложения
+replicaCount: 3
+
+# Настройки образа
+image:
+  repository: calculator-app
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+# Настройки сервиса
+service:
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+
+# Настройки ресурсов
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+# Настройки автоскейлинга
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+
+# Настройки мониторинга
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    path: /metrics
+    port: metrics
+  prometheusRule:
+    enabled: true
+    rules:
+      - alert: HighCPUUsage
+        expr: container_cpu_usage_seconds_total{container="calculator-app"} > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage detected"
+          description: "Container {{ $labels.container }} has high CPU usage"
+
+# Настройки liveness и readiness проб
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 5
+
+# Настройки безопасности
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+# Настройки толераций и affinity
+tolerations: []
+affinity: {}
+
+# Настройки nodeSelector
+nodeSelector: {}
+
+# Дополнительные аннотации
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+# Дополнительные метки
+podLabels: {}
+
+# Настройки ingress (опционально)
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: calculator.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# Настройки persistent volumes
+persistence:
+  enabled: false
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 1Gi
+
+# Настройки конфигурации
+config:
+  logLevel: "info"
+  maxConnections: 100
+  timeout: 30s
+
+# Настройки секретов
+secrets: {}
+
+# Настройки ConfigMaps
+configMaps: {}

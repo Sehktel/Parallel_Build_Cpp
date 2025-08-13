@@ -94,7 +94,7 @@ libraries/calculator_*/
 *.sccache
 
 # =============================================================================
-# TERRAFORM (если планируете IaC)
+# TERRAFORM (IaC)
 # =============================================================================
 
 # Terraform files
@@ -105,6 +105,8 @@ libraries/calculator_*/
 .terraform/
 .terraform.lock.hcl
 terraform.tfstate.backup
+terraform/.terraform/
+terraform/.terraform.lock.hcl
 
 # =============================================================================
 # HELM (для управления K8s)

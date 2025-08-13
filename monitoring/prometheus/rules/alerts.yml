@@ -1,0 +1,138 @@
+# =============================================================================
+# Правила алертов для Prometheus
+# Мониторинг приложения Parallel Build C++
+# =============================================================================
+
+groups:
+  - name: calculator_app_alerts
+    rules:
+      # Высокое использование CPU
+      - alert: HighCPUUsage
+        expr: container_cpu_usage_seconds_total{container="calculator-app"} > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          service: calculator-app
+        annotations:
+          summary: "Высокое использование CPU в {{ $labels.pod_name }}"
+          description: "Контейнер {{ $labels.container }} использует {{ $value | humanizePercentage }} CPU"
+          runbook_url: "https://github.com/your-org/parallel-build-cpp/wiki/alerts#high-cpu-usage"
+
+      # Высокое использование памяти
+      - alert: HighMemoryUsage
+        expr: container_memory_usage_bytes{container="calculator-app"} / container_spec_memory_limit_bytes{container="calculator-app"} > 0.85
+        for: 5m
+        labels:
+          severity: warning
+          service: calculator-app
+        annotations:
+          summary: "Высокое использование памяти в {{ $labels.pod_name }}"
+          description: "Контейнер {{ $labels.container }} использует {{ $value | humanizePercentage }} памяти"
+          runbook_url: "https://github.com/your-org/parallel-build-cpp/wiki/alerts#high-memory-usage"
+
+      # Высокая частота ошибок
+      - alert: HighErrorRate
+        expr: rate(calculator_errors_total[5m]) / rate(calculator_requests_total[5m]) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+          service: calculator-app
+        annotations:
+          summary: "Высокая частота ошибок в {{ $labels.pod_name }}"
+          description: "Частота ошибок составляет {{ $value | humanizePercentage }}"
+          runbook_url: "https://github.com/your-org/parallel-build-cpp/wiki/alerts#high-error-rate"
+
+      # Медленный ответ
+      - alert: SlowResponseTime
+        expr: histogram_quantile(0.95, rate(calculator_response_time_seconds_bucket[5m])) > 1.0
+        for: 5m
+        labels:
+          severity: warning
+          service: calculator-app
+        annotations:
+          summary: "Медленный ответ в {{ $labels.pod_name }}"
+          description: "95-й процентиль времени ответа составляет {{ $value }} секунд"
+          runbook_url: "https://github.com/your-org/parallel-build-cpp/wiki/alerts#slow-response-time"
+
+      # Под недоступен
+      - alert: PodDown
+        expr: up{job="calculator-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: calculator-app
+        annotations:
+          summary: "Под {{ $labels.pod_name }} недоступен"
+          description: "Под {{ $labels.pod_name }} не отвечает на метрики"
+          runbook_url: "https://github.com/your-org/parallel-build-cpp/wiki/alerts#pod-down"
+
+      # Высокая латентность
+      - alert: HighLatency
+        expr: rate(calculator_response_time_seconds_sum[5m]) / rate(calculator_response_time_seconds_count[5m]) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+          service: calculator-app
+        annotations:
+          summary: "Высокая латентность в {{ $labels.pod_name }}"
+          description: "Средняя латентность составляет {{ $value }} секунд"
+          runbook_url: "https://github.com/your-org/parallel-build-cpp/wiki/alerts#high-latency"
+
+  - name: kubernetes_alerts
+    rules:
+      # Узел недоступен
+      - alert: NodeDown
+        expr: up{job="kubernetes-nodes"} == 0
+        for: 5m
+        labels:
+          severity: critical
+          service: kubernetes
+        annotations:
+          summary: "Узел {{ $labels.instance }} недоступен"
+          description: "Узел {{ $labels.instance }} не отвечает на метрики"
+
+      # Высокое использование CPU на узле
+      - alert: NodeHighCPU
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 10m
+        labels:
+          severity: warning
+          service: kubernetes
+        annotations:
+          summary: "Высокое использование CPU на узле {{ $labels.instance }}"
+          description: "Узел {{ $labels.instance }} использует {{ $value | humanizePercentage }} CPU"
+
+      # Высокое использование памяти на узле
+      - alert: NodeHighMemory
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 85
+        for: 10m
+        labels:
+          severity: warning
+          service: kubernetes
+        annotations:
+          summary: "Высокое использование памяти на узле {{ $labels.instance }}"
+          description: "Узел {{ $labels.instance }} использует {{ $value | humanizePercentage }} памяти"
+
+  - name: prometheus_alerts
+    rules:
+      # Prometheus недоступен
+      - alert: PrometheusDown
+        expr: up{job="prometheus"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: prometheus
+        annotations:
+          summary: "Prometheus недоступен"
+          description: "Prometheus не отвечает на метрики"
+
+      # Высокое использование диска Prometheus
+      - alert: PrometheusHighDiskUsage
+        expr: (node_filesystem_size_bytes{mountpoint="/prometheus"} - node_filesystem_avail_bytes{mountpoint="/prometheus"}) / node_filesystem_size_bytes{mountpoint="/prometheus"} * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          service: prometheus
+        annotations:
+          summary: "Высокое использование диска Prometheus"
+          description: "Prometheus использует {{ $value | humanizePercentage }} диска"
